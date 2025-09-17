@@ -1,11 +1,13 @@
 import br.com.dio.dao.userDAO;
+import br.com.dio.exception.ValidatorException;
 import br.com.dio.model.Menu;
 import br.com.dio.model.userModel;
 
-import java.sql.SQLOutput;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
+
+import static br.com.dio.validator.UserValidator.verifyModel;
 
 public class Main {
 
@@ -70,8 +72,18 @@ public class Main {
             String birthday = sc.nextLine();
             var formatter=DateTimeFormatter.ofPattern("dd/MM/yyyy");
             var birthdayDate = LocalDate.parse(birthday, formatter);
-            return new userModel(0, name, email, birthdayDate);
-        }
+            userModel model;
+            try {
+                return validateInPuts(id, name, email, birthday);
+            }catch (ValidatorException ex){
+
+            }
+            }
+    public static userModel validateInputs(final long id, final String name, final String email, final LocalDate birthday) throws ValidatorException {
+        var user=new userModel(id, name, email,birthday );
+        verifyModel(user);
+        return user;
+    }
     private static userModel requestToUpdate(){
         System.out.println("Informe o ID do usuário");
         Long id= sc.nextLong();
@@ -84,7 +96,7 @@ public class Main {
         String birthday = sc.nextLine();
         var formatter=DateTimeFormatter.ofPattern("dd/MM/yyyy");
         var birthdayDate = LocalDate.parse(birthday, formatter);
-        return new userModel(id, name, email, birthdayDate);
+        return validateInPuts(id,name,email,birthday);
     }
 
 }
